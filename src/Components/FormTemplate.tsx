@@ -3,6 +3,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Calendar, User, Mail, MessageSquare, Check, X } from "lucide-react";
 import { DateRangePicker } from "react-date-range";
+import { formatDate } from "../utils/formatDate";
 
 interface BookingFormProps {
   apartmentName: string;
@@ -162,14 +163,14 @@ function BookingForm({ apartmentName, disabledDates }: BookingFormProps) {
               <div>
                 <p className="text-sm text-gray-500">Check-in</p>
                 <p className="font-medium">
-                  {dateRange[0].startDate.toLocaleDateString()}
+                  {formatDate(dateRange[0].startDate)}
                 </p>
               </div>
               <div className="text-gray-400">→</div>
               <div>
                 <p className="text-sm text-gray-500">Check-out</p>
                 <p className="font-medium">
-                  {dateRange[0].endDate.toLocaleDateString()}
+                  {formatDate(dateRange[0].endDate)}
                 </p>
               </div>
             </div>

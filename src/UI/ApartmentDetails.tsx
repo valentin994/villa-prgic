@@ -34,6 +34,11 @@ import RatingBadge from "../Components/RatingBadge";
 import HouseRulesModal from "../Components/HouseRulesModal";
 import { ratings } from "../data/ratings";
 import { createReservation } from "../../api/_lib/reservations";
+import { countryCodes } from "../data/countryCodes";
+import { joinAddress, joinPhone } from "../utils/contactFields";
+import { formatDate } from "../utils/formatDate";
+import PhoneCountrySelect from "../Components/PhoneCountrySelect";
+import CountrySelect from "../Components/CountrySelect";
 
 const formatDateISO = (date: Date): string => {
   const year = date.getFullYear();
@@ -272,17 +277,21 @@ const EnhancedBookingForm = ({
 }: {
   range: any[];
   price: number;
-  onSubmit: (formData: any) => void;
+  onSubmit: (formData: any) => Promise<void>;
 }) => {
   const { t } = useTranslation();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
-    phone: "",
-    address: "",
     guests: "2",
     message: "",
   });
+  const [phoneCountryIso, setPhoneCountryIso] = useState(countryCodes[0].iso);
+  const [phoneLocal, setPhoneLocal] = useState("");
+  const [street, setStreet] = useState("");
+  const [city, setCity] = useState("");
+  const [postalCode, setPostalCode] = useState("");
+  const [country, setCountry] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [acceptedRules, setAcceptedRules] = useState(false);
   const [showRulesModal, setShowRulesModal] = useState(false);
@@ -299,14 +308,24 @@ const EnhancedBookingForm = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     if (!acceptedRules) {
       setRulesError(true);
       return;
     }
     setRulesError(false);
     setIsSubmitting(true);
-    onSubmit(formData);
-    setIsSubmitting(false);
+    const phoneCountry =
+      countryCodes.find((c) => c.iso === phoneCountryIso) ?? countryCodes[0];
+    try {
+      await onSubmit({
+        ...formData,
+        phone: joinPhone(phoneCountry.dialCode, phoneLocal),
+        address: joinAddress({ street, city, postalCode, country }),
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const nights = Math.ceil(
@@ -333,7 +352,7 @@ const EnhancedBookingForm = ({
               {t("booking.checkIn")}
             </p>
             <p className="text-sm lg:text-base font-semibold text-gray-900">
-              {range[0].startDate.toLocaleDateString()}
+              {formatDate(range[0].startDate)}
             </p>
           </div>
           <div className="text-gray-400 px-2">→</div>
@@ -342,7 +361,7 @@ const EnhancedBookingForm = ({
               {t("booking.checkOut")}
             </p>
             <p className="text-sm lg:text-base font-semibold text-gray-900">
-              {range[0].endDate.toLocaleDateString()}
+              {formatDate(range[0].endDate)}
             </p>
           </div>
         </div>
@@ -385,35 +404,38 @@ const EnhancedBookingForm = ({
           />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:gap-4">
-          <div>
-            <label className="flex items-center space-x-2 text-xs lg:text-sm font-medium text-gray-700 mb-1 lg:mb-2">
-              <Mail className="w-3 h-3 lg:w-4 lg:h-4" />
-              <span>{t("booking.email")}</span>
-            </label>
-            <input
-              type="email"
-              name="email"
-              required
-              value={formData.email}
-              onChange={handleChange}
-              className="w-full px-3 py-2 lg:px-4 lg:py-3 text-sm lg:text-base border border-gray-200 rounded-lg lg:rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-              placeholder="john@example.com"
-            />
-          </div>
+        <div>
+          <label className="flex items-center space-x-2 text-xs lg:text-sm font-medium text-gray-700 mb-1 lg:mb-2">
+            <Mail className="w-3 h-3 lg:w-4 lg:h-4" />
+            <span>{t("booking.email")}</span>
+          </label>
+          <input
+            type="email"
+            name="email"
+            required
+            value={formData.email}
+            onChange={handleChange}
+            className="w-full px-3 py-2 lg:px-4 lg:py-3 text-sm lg:text-base border border-gray-200 rounded-lg lg:rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+            placeholder="john@example.com"
+          />
+        </div>
 
-          <div>
-            <label className="flex items-center space-x-2 text-xs lg:text-sm font-medium text-gray-700 mb-1 lg:mb-2">
-              <Phone className="w-3 h-3 lg:w-4 lg:h-4" />
-              <span>{t("booking.phone")}</span>
-            </label>
+        <div>
+          <label className="flex items-center space-x-2 text-xs lg:text-sm font-medium text-gray-700 mb-1 lg:mb-2">
+            <Phone className="w-3 h-3 lg:w-4 lg:h-4" />
+            <span>{t("booking.phone")}</span>
+          </label>
+          <div className="flex gap-2">
+            <PhoneCountrySelect
+              value={phoneCountryIso}
+              onChange={setPhoneCountryIso}
+            />
             <input
               type="tel"
-              name="phone"
-              value={formData.phone}
-              onChange={handleChange}
-              className="w-full px-3 py-2 lg:px-4 lg:py-3 text-sm lg:text-base border border-gray-200 rounded-lg lg:rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-              placeholder="+385 91 234 5678"
+              value={phoneLocal}
+              onChange={(e) => setPhoneLocal(e.target.value)}
+              className="flex-1 min-w-0 px-3 py-2 lg:px-4 lg:py-3 text-sm lg:text-base border border-gray-200 rounded-lg lg:rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+              placeholder={t("booking.phoneNumberPlaceholder")}
             />
           </div>
         </div>
@@ -423,14 +445,37 @@ const EnhancedBookingForm = ({
             <MapPin className="w-3 h-3 lg:w-4 lg:h-4" />
             <span>{t("booking.address")}</span>
           </label>
-          <input
-            type="text"
-            name="address"
-            value={formData.address}
-            onChange={handleChange}
-            className="w-full px-3 py-2 lg:px-4 lg:py-3 text-sm lg:text-base border border-gray-200 rounded-lg lg:rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-            placeholder={t("booking.addressPlaceholder")}
-          />
+          <div className="space-y-2">
+            <input
+              type="text"
+              value={street}
+              onChange={(e) => setStreet(e.target.value)}
+              className="w-full px-3 py-2 lg:px-4 lg:py-3 text-sm lg:text-base border border-gray-200 rounded-lg lg:rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+              placeholder={t("booking.streetPlaceholder")}
+            />
+            <div className="grid grid-cols-2 gap-2">
+              <input
+                type="text"
+                value={postalCode}
+                onChange={(e) => setPostalCode(e.target.value)}
+                className="w-full px-3 py-2 lg:px-4 lg:py-3 text-sm lg:text-base border border-gray-200 rounded-lg lg:rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                placeholder={t("booking.postalCodePlaceholder")}
+              />
+              <input
+                type="text"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                className="w-full px-3 py-2 lg:px-4 lg:py-3 text-sm lg:text-base border border-gray-200 rounded-lg lg:rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                placeholder={t("booking.cityPlaceholder")}
+              />
+            </div>
+            <CountrySelect
+              value={country}
+              onChange={setCountry}
+              placeholder={t("booking.countryPlaceholder")}
+              className="px-3 py-2 lg:px-4 lg:py-3 text-sm lg:text-base border border-gray-200 rounded-lg lg:rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+          </div>
         </div>
 
         <div>
@@ -634,11 +679,6 @@ function ApartmentDetails() {
       return;
     }
 
-    const nights = Math.ceil(
-      (range[0].endDate.getTime() - range[0].startDate.getTime()) /
-        (1000 * 60 * 60 * 24),
-    );
-
     try {
       await createReservation({
         apartment_id: Number(apartmentNumber),
@@ -649,29 +689,8 @@ function ApartmentDetails() {
         start_date: formatDateISO(range[0].startDate),
         end_date: formatDateISO(range[0].endDate),
         note: formData.message,
+        guests: Number(formData.guests),
       });
-
-      const response = await fetch("/api/send_booking_email", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          phone: formData.phone,
-          address: formData.address,
-          guests: formData.guests,
-          message: formData.message,
-          apartmentName: name,
-          startDate: range[0].startDate.toLocaleDateString(),
-          endDate: range[0].endDate.toLocaleDateString(),
-          nights,
-          totalPrice: Math.max(nights, 0) * price,
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to send booking email");
-      }
 
       setNotification({
         type: "success",
@@ -950,14 +969,14 @@ function ApartmentDetails() {
                 </h3>
                 <div className="space-y-3">
                   <a
-                    href="tel:+436645231425"
+                    href="tel:+436603106165"
                     className="flex items-center space-x-3 text-gray-600 hover:text-blue-600 transition-colors"
                   >
                     <Phone className="w-5 h-5" />
-                    <span>+43 664 5231425</span>
+                    <span>+43 660 3106165</span>
                   </a>
                   <a
-                    href="https://wa.me/00436645231425"
+                    href="https://wa.me/00436603106165"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center space-x-3 text-gray-600 hover:text-green-600 transition-colors"

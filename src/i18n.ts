@@ -251,7 +251,7 @@ i18n
             operatorHeading: "Operator",
             contactHeading: "Contact",
             responsibleHeading: "Responsible for Content",
-            responsibleText: "Ante Prgić, at the address above.",
+            responsibleText: "Mirjana Prgić, at the address above.",
             disputeHeading: "Dispute Resolution",
             disputeText:
               "The European Commission provides an online dispute-resolution platform. We are not obliged to participate in a dispute-resolution procedure before a consumer arbitration board, but we are willing to do so.",
@@ -260,7 +260,10 @@ i18n
               "The content of this website has been created with the utmost care. However, we cannot guarantee the accuracy, completeness, or timeliness of the information provided.",
             copyrightHeading: "Copyright",
             copyrightText:
-              "All content and works on this website are subject to Croatian copyright law. Reproduction, processing, distribution, or any form of commercialisation beyond the scope of copyright law requires the prior written consent of Villa Prgić.",
+              "All content and works on this website are subject to Croatian copyright law. Reproduction, processing, distribution, or any form of commercialisation beyond the scope of copyright law requires the prior written consent of Mirjana Prgić.",
+            jurisdictionHeading: "Competent Court",
+            jurisdictionText:
+              "For any disputes arising from this website or the services offered, the competent court is the Municipal Court in Šibenik, Croatia.",
           },
           privacy: {
             title: "Privacy Policy",
@@ -294,7 +297,7 @@ i18n
               "Lodge a complaint with the Croatian Personal Data Protection Agency (AZOP)",
             ],
             rightsContact:
-              "To exercise any right, contact us at info@villaprgic.com.",
+              "To exercise any right, contact us at info@apartmani-prgic.hr.",
             cookiesHeading: "7. Cookies",
             cookiesText:
               "This website uses only technically necessary cookies required for basic functionality. No tracking or advertising cookies are used.",
@@ -304,7 +307,7 @@ i18n
             updated: "Last updated: June 2025",
             scopeHeading: "1. Scope",
             scopeText:
-              "These Terms & Conditions govern the rental of apartments at Villa Prgić, Kanica 265, 22010 Primošten, Croatia. By submitting a booking inquiry or confirming a reservation you agree to these terms.",
+              "These Terms & Conditions govern the rental of apartments at Villa Prgić, Kanica 265, 22010 Kanica, Croatia. By submitting a booking inquiry or confirming a reservation you agree to these terms.",
             reservationsHeading: "2. Reservations",
             reservationsText:
               "A reservation is confirmed only after you receive a written confirmation from Villa Prgić and the agreed deposit has been received.",
@@ -338,7 +341,7 @@ i18n
               "These terms are governed by the laws of the Republic of Croatia. Any disputes shall be subject to the exclusive jurisdiction of the courts in Šibenik, Croatia.",
             contactHeading: "9. Contact",
             contactText:
-              "For questions regarding these terms contact us at info@villaprgic.com or +43 664 5231425.",
+              "For questions regarding these terms contact us at info@apartmani-prgic.hr or +43 660 3106165.",
           },
           contact: {
             title: "Get in Touch",
@@ -394,8 +397,12 @@ i18n
             fullName: "Full Name",
             email: "Email",
             phone: "Phone",
+            phoneNumberPlaceholder: "91 234 5678",
             address: "Address",
-            addressPlaceholder: "Street, City, Country",
+            streetPlaceholder: "Street & house number",
+            cityPlaceholder: "City",
+            postalCodePlaceholder: "Postal code",
+            countryPlaceholder: "Country",
             guestsLabel: "Number of Guests",
             guest: "Guest",
             guestsPlural: "Guests",
@@ -740,7 +747,7 @@ i18n
             operatorHeading: "Betreiber",
             contactHeading: "Kontakt",
             responsibleHeading: "Verantwortlich für den Inhalt",
-            responsibleText: "Ante Prgić, unter der oben genannten Adresse.",
+            responsibleText: "Mirjana Prgić, unter der oben genannten Adresse.",
             disputeHeading: "Streitschlichtung",
             disputeText:
               "Die Europäische Kommission stellt eine Plattform zur Online-Streitbeilegung bereit. Wir sind nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen, sind jedoch dazu bereit.",
@@ -749,7 +756,10 @@ i18n
               "Die Inhalte unserer Seiten wurden mit größter Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und Aktualität der Inhalte können wir jedoch keine Gewähr übernehmen.",
             copyrightHeading: "Urheberrecht",
             copyrightText:
-              "Die durch die Seitenbetreiber erstellten Inhalte und Werke auf diesen Seiten unterliegen dem kroatischen Urheberrecht. Die Vervielfältigung, Bearbeitung, Verbreitung und jede Art der Verwertung außerhalb der Grenzen des Urheberrechts bedürfen der schriftlichen Zustimmung von Villa Prgić.",
+              "Die durch die Seitenbetreiber erstellten Inhalte und Werke auf diesen Seiten unterliegen dem kroatischen Urheberrecht. Die Vervielfältigung, Bearbeitung, Verbreitung und jede Art der Verwertung außerhalb der Grenzen des Urheberrechts bedürfen der schriftlichen Zustimmung von Mirjana Prgić.",
+            jurisdictionHeading: "Zuständiges Gericht",
+            jurisdictionText:
+              "Für sämtliche Streitigkeiten aus dieser Website oder den angebotenen Leistungen ist das Gemeindegericht in Šibenik, Kroatien, zuständig.",
           },
           privacy: {
             title: "Datenschutzerklärung",
@@ -783,7 +793,7 @@ i18n
               "Beschwerde bei der kroatischen Datenschutzbehörde (AZOP)",
             ],
             rightsContact:
-              "Zur Ausübung Ihrer Rechte kontaktieren Sie uns unter info@villaprgic.com.",
+              "Zur Ausübung Ihrer Rechte kontaktieren Sie uns unter info@apartmani-prgic.hr.",
             cookiesHeading: "7. Cookies",
             cookiesText:
               "Diese Website verwendet nur technisch notwendige Cookies für die grundlegende Funktionalität. Es werden keine Tracking- oder Werbe-Cookies eingesetzt.",
@@ -793,7 +803,7 @@ i18n
             updated: "Zuletzt aktualisiert: Juni 2025",
             scopeHeading: "1. Geltungsbereich",
             scopeText:
-              "Diese AGB regeln die Vermietung von Apartments in der Villa Prgić, Kanica 265, 22010 Primošten, Kroatien. Mit der Einreichung einer Buchungsanfrage oder der Bestätigung einer Reservierung stimmen Sie diesen Bedingungen zu.",
+              "Diese AGB regeln die Vermietung von Apartments in der Villa Prgić, Kanica 265, 22010 Kanica, Kroatien. Mit der Einreichung einer Buchungsanfrage oder der Bestätigung einer Reservierung stimmen Sie diesen Bedingungen zu.",
             reservationsHeading: "2. Reservierungen",
             reservationsText:
               "Eine Reservierung gilt erst als bestätigt, wenn Sie eine schriftliche Bestätigung von Villa Prgić erhalten haben und die vereinbarte Anzahlung eingegangen ist.",
@@ -827,7 +837,7 @@ i18n
               "Es gilt kroatisches Recht. Gerichtsstand ist Šibenik, Kroatien.",
             contactHeading: "9. Kontakt",
             contactText:
-              "Bei Fragen wenden Sie sich an info@villaprgic.com oder +43 664 5231425.",
+              "Bei Fragen wenden Sie sich an info@apartmani-prgic.hr oder +43 660 3106165.",
           },
           contact: {
             title: "Kontaktieren Sie uns",
@@ -883,8 +893,12 @@ i18n
             fullName: "Vollständiger Name",
             email: "E-Mail",
             phone: "Telefon",
+            phoneNumberPlaceholder: "91 234 5678",
             address: "Adresse",
-            addressPlaceholder: "Straße, Stadt, Land",
+            streetPlaceholder: "Straße & Hausnummer",
+            cityPlaceholder: "Stadt",
+            postalCodePlaceholder: "Postleitzahl",
+            countryPlaceholder: "Land",
             guestsLabel: "Anzahl der Gäste",
             guest: "Gast",
             guestsPlural: "Gäste",
@@ -1229,7 +1243,7 @@ i18n
             operatorHeading: "Operator",
             contactHeading: "Kontakt",
             responsibleHeading: "Odgovoran za sadržaj",
-            responsibleText: "Ante Prgić, na gornjoj adresi.",
+            responsibleText: "Mirjana Prgić, na gornjoj adresi.",
             disputeHeading: "Rješavanje sporova",
             disputeText:
               "Europska komisija pruža platformu za online rješavanje sporova. Nismo obvezni sudjelovati u postupku rješavanja sporova pred potrošačkim arbitražnim tijelom, ali smo na to voljni.",
@@ -1238,7 +1252,10 @@ i18n
               "Sadržaj ove stranice izrađen je s najvećom pažnjom. Ne možemo jamčiti točnost, potpunost ni ažurnost informacija.",
             copyrightHeading: "Autorska prava",
             copyrightText:
-              "Svi sadržaji i radovi na ovoj web-stranici podliježu hrvatskom autorskom pravu. Reprodukcija, obrada, distribucija ili bilo koji oblik komercijalizacije materijala izvan okvira autorskog prava zahtijeva prethodnu pisanu suglasnost Villa Prgić.",
+              "Svi sadržaji i radovi na ovoj web-stranici podliježu hrvatskom autorskom pravu. Reprodukcija, obrada, distribucija ili bilo koji oblik komercijalizacije materijala izvan okvira autorskog prava zahtijeva prethodnu pisanu suglasnost Mirjane Prgić.",
+            jurisdictionHeading: "Nadležni sud",
+            jurisdictionText:
+              "Za sve sporove koji proizlaze iz ove web-stranice ili usluga koje se nude nadležan je Općinski sud u Šibeniku.",
           },
           privacy: {
             title: "Politika privatnosti",
@@ -1272,7 +1289,7 @@ i18n
               "Pritužbu Agenciji za zaštitu osobnih podataka (AZOP)",
             ],
             rightsContact:
-              "Za ostvarivanje prava kontaktirajte nas na info@villaprgic.com.",
+              "Za ostvarivanje prava kontaktirajte nas na info@apartmani-prgic.hr.",
             cookiesHeading: "7. Kolačići",
             cookiesText:
               "Ova web-stranica koristi isključivo tehnički neophodne kolačiće za osnovnu funkcionalnost. Ne koristimo kolačiće za praćenje ni oglašavanje.",
@@ -1282,7 +1299,7 @@ i18n
             updated: "Zadnje ažuriranje: lipanj 2025.",
             scopeHeading: "1. Primjena",
             scopeText:
-              "Ovi uvjeti uređuju iznajmljivanje apartmana u Villa Prgić, Kanica 265, 22010 Primošten, Hrvatska. Slanjem upita za rezervaciju ili potvrdom rezervacije prihvaćate ove uvjete.",
+              "Ovi uvjeti uređuju iznajmljivanje apartmana u Villa Prgić, Kanica 265, 22010 Kanica, Hrvatska. Slanjem upita za rezervaciju ili potvrdom rezervacije prihvaćate ove uvjete.",
             reservationsHeading: "2. Rezervacije",
             reservationsText:
               "Rezervacija se smatra potvrđenom tek po primitku pisane potvrde od Villa Prgić i uplaćenog dogovorenog predujma.",
@@ -1315,7 +1332,7 @@ i18n
               "Primjenjuje se pravo Republike Hrvatske. Nadležan je sud u Šibeniku.",
             contactHeading: "9. Kontakt",
             contactText:
-              "Za pitanja kontaktirajte nas na info@villaprgic.com ili +43 664 5231425.",
+              "Za pitanja kontaktirajte nas na info@apartmani-prgic.hr ili +43 660 3106165.",
           },
           contact: {
             title: "Kontaktirajte nas",
@@ -1371,8 +1388,12 @@ i18n
             fullName: "Puno ime",
             email: "E-pošta",
             phone: "Telefon",
+            phoneNumberPlaceholder: "91 234 5678",
             address: "Adresa",
-            addressPlaceholder: "Ulica, grad, država",
+            streetPlaceholder: "Ulica i kućni broj",
+            cityPlaceholder: "Grad",
+            postalCodePlaceholder: "Poštanski broj",
+            countryPlaceholder: "Država",
             guestsLabel: "Broj gostiju",
             guest: "gost",
             guestsPlural: "gostiju",

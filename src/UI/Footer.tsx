@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import RatingBadge from "../Components/RatingBadge";
 import { ratings } from "../data/ratings";
+import tzRogoznicaLogo from "../assets/tz_rogoznica_logo.png";
 
 function Footer() {
   const { t, i18n } = useTranslation();
@@ -65,7 +66,7 @@ function Footer() {
     },
     {
       icon: MessageCircle,
-      href: "https://wa.me/00436645231425",
+      href: "https://wa.me/00436603106165",
       label: "WhatsApp",
       color: "hover:bg-green-600",
     },
@@ -149,6 +150,19 @@ function Footer() {
                   {t("footer.since")}
                 </span>
               </div>
+              <a
+                href="https://www.loverogoznica.eu"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-white rounded-md px-2 py-1 hover:opacity-90 transition-opacity"
+                aria-label="Turistička zajednica Rogoznica"
+              >
+                <img
+                  src={tzRogoznicaLogo}
+                  alt="Turistička zajednica Rogoznica"
+                  className="h-6 w-auto"
+                />
+              </a>
             </div>
           </div>
 
@@ -184,7 +198,7 @@ function Footer() {
             <ul className="space-y-4">
               <li>
                 <a
-                  href="https://maps.google.com/?q=Kanica+265,+22010,+Primosten"
+                  href="https://maps.google.com/?q=Kanica+265,+22010,+Kanica"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-start space-x-3 text-gray-400 hover:text-white transition-colors"
@@ -193,7 +207,7 @@ function Footer() {
                   <span>
                     Kanica 265
                     <br />
-                    22010 Primošten
+                    22010 Kanica
                     <br />
                     Croatia
                   </span>
@@ -201,20 +215,20 @@ function Footer() {
               </li>
               <li>
                 <a
-                  href="tel:+436645231425"
+                  href="tel:+436603106165"
                   className="flex items-center space-x-3 text-gray-400 hover:text-white transition-colors"
                 >
                   <Phone className="w-5 h-5" />
-                  <span>+43 664 5231425</span>
+                  <span>+43 660 3106165</span>
                 </a>
               </li>
               <li>
                 <a
-                  href="mailto:info@villaprgic.com"
+                  href="mailto:info@apartmani-prgic.hr"
                   className="flex items-center space-x-3 text-gray-400 hover:text-white transition-colors"
                 >
                   <Mail className="w-5 h-5" />
-                  <span>info@villaprgic.com</span>
+                  <span>info@apartmani-prgic.hr</span>
                 </a>
               </li>
             </ul>
@@ -271,7 +285,7 @@ function Footer() {
         <div className="max-w-7xl mx-auto px-6 py-6">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <p className="text-sm text-gray-400 text-center md:text-left">
-              © {currentYear} Villa Prgić. All rights reserved.
+              © {currentYear} Mirjana Prgić. All rights reserved.
             </p>
             <div className="flex gap-2">
               <p className="text-sm text-gray-400">made by </p>

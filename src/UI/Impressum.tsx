@@ -21,7 +21,7 @@ function Impressum() {
               <br />
               Kanica 265
               <br />
-              22010 Primošten
+              22010 Kanica
               <br />
               Croatia
             </p>
@@ -33,17 +33,17 @@ function Impressum() {
             </h2>
             <p>
               <a
-                href="tel:+43 664 5231425"
+                href="tel:+43 660 3106165"
                 className="text-blue-600 hover:underline"
               >
-                +43 664 5231425
+                +43 660 3106165
               </a>
               <br />
               <a
-                href="mailto:info@villaprgic.com"
+                href="mailto:info@apartmani-prgic.hr"
                 className="text-blue-600 hover:underline"
               >
-                info@villaprgic.com
+                info@apartmani-prgic.hr
               </a>
             </p>
           </section>
@@ -84,6 +84,13 @@ function Impressum() {
               {t("impressum.copyrightHeading")}
             </h2>
             <p>{t("impressum.copyrightText")}</p>
+          </section>
+
+          <section>
+            <h2 className="text-xl font-semibold text-gray-900 mb-3">
+              {t("impressum.jurisdictionHeading")}
+            </h2>
+            <p>{t("impressum.jurisdictionText")}</p>
           </section>
         </div>
       </div>

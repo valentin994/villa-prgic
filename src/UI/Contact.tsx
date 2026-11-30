@@ -52,29 +52,29 @@ function Contact() {
     {
       icon: Phone,
       title: t("contact.phone"),
-      value: "+43 664 5231425",
-      link: "tel:+436645231425",
+      value: "+43 660 3106165",
+      link: "tel:+436603106165",
       color: "blue",
     },
     {
       icon: Mail,
       title: t("contact.emailAddress"),
-      value: "info@villaprgic.com",
-      link: "mailto:info@villaprgic.com",
+      value: "info@apartmani-prgic.hr",
+      link: "mailto:info@apartmani-prgic.hr",
       color: "purple",
     },
     {
       icon: WhatsAppIcon,
       title: t("contact.whatsapp"),
       value: t("contact.quickResponse"),
-      link: "https://wa.me/00436645231425",
+      link: "https://wa.me/00436603106165",
       color: "green",
     },
     {
       icon: MapPin,
       title: t("contact.location"),
-      value: "Kanica 265, Primošten",
-      link: "https://maps.google.com/?q=Kanica+265,+22010,+Primosten",
+      value: "Kanica 265, Kanica",
+      link: "https://maps.google.com/?q=Kanica+265,+22010,+Kanica",
       color: "red",
     },
   ];
@@ -418,7 +418,7 @@ function Contact() {
                       {t("contact.findUs")}
                     </h3>
                     <p className="text-sm text-gray-600">
-                      Kanica 265, 22010 Primošten, Croatia
+                      Kanica 265, 22010 Kanica, Croatia
                     </p>
                   </div>
                 </div>
@@ -434,7 +434,7 @@ function Contact() {
               </div>
               <div className="p-4 bg-gray-50">
                 <a
-                  href="https://maps.google.com/?q=Kanica+265,+22010,+Primosten"
+                  href="https://maps.google.com/?q=Kanica+265,+22010,+Kanica"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center justify-center space-x-2 text-blue-600 hover:text-blue-700 font-medium"
@@ -472,7 +472,7 @@ function Contact() {
                   <Instagram className="w-6 h-6" />
                 </motion.a>
                 <motion.a
-                  href="https://wa.me/00436645231425"
+                  href="https://wa.me/00436603106165"
                   target="_blank"
                   rel="noopener noreferrer"
                   whileHover={{ scale: 1.1 }}

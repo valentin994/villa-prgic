@@ -60,9 +60,9 @@ function TermsOfService() {
           <section>
             <h2 className="text-xl font-semibold text-gray-900 mb-3">{t("terms.contactHeading")}</h2>
             <p>
-              {t("terms.contactText").split("info@villaprgic.com")[0]}
-              <a href="mailto:info@villaprgic.com" className="text-blue-600 hover:underline">info@villaprgic.com</a>
-              {t("terms.contactText").split("info@villaprgic.com")[1]}
+              {t("terms.contactText").split("info@apartmani-prgic.hr")[0]}
+              <a href="mailto:info@apartmani-prgic.hr" className="text-blue-600 hover:underline">info@apartmani-prgic.hr</a>
+              {t("terms.contactText").split("info@apartmani-prgic.hr")[1]}
             </p>
           </section>
         </div>

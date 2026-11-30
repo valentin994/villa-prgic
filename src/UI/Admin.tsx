@@ -11,6 +11,7 @@ import {
 } from "../../api/_lib/apartments";
 import {
   createReservation,
+  deleteReservation,
   getReservations,
   updateReservationStatus,
   type CreateReservationPayload,
@@ -18,6 +19,12 @@ import {
   type Reservation,
   type ReservationStatus,
 } from "../../api/_lib/reservations";
+import { Check, X, Trash2 } from "lucide-react";
+import { countryCodes } from "../data/countryCodes";
+import { joinAddress, joinPhone } from "../utils/contactFields";
+import { formatDate } from "../utils/formatDate";
+import PhoneCountrySelect from "../Components/PhoneCountrySelect";
+import CountrySelect from "../Components/CountrySelect";
 
 const RESERVATIONS_PAGE_LIMIT = 50;
 
@@ -48,10 +55,6 @@ const STATUS_STYLES: Record<ReservationStatus, string> = {
   confirmed: "bg-green-100 text-green-800",
   canceled: "bg-red-100 text-red-800",
 };
-
-function formatDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString("hr-HR");
-}
 
 type AdminTab = "overview" | "pricing" | "reservations";
 
@@ -195,7 +198,10 @@ function PricingPanel() {
     <div>
       <div className="bg-white rounded-2xl shadow-sm divide-y">
         {apartmentData.map((apt) => (
-          <div key={apt.link} className="flex items-center justify-between p-6">
+          <div
+            key={apt.link}
+            className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 sm:p-6"
+          >
             <div>
               <p className="font-semibold text-gray-900">{apt.name}</p>
               <p className="text-sm text-gray-500">{apt.detail}</p>
@@ -215,11 +221,11 @@ function PricingPanel() {
         ))}
       </div>
 
-      <div className="mt-6 flex items-center space-x-4">
+      <div className="mt-6 flex flex-wrap items-center gap-3 sm:gap-4">
         <button
           onClick={handleSaveAll}
           disabled={saving}
-          className="px-6 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors disabled:opacity-60"
+          className="w-full sm:w-auto px-6 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors disabled:opacity-60"
         >
           {saving ? "Spremanje..." : "Spremi sve"}
         </button>
@@ -245,6 +251,7 @@ const EMPTY_RESERVATION_FORM: CreateReservationPayload = {
   start_date: "",
   end_date: "",
   note: "",
+  guests: 1,
 };
 
 function NewReservationModal({
@@ -257,6 +264,12 @@ function NewReservationModal({
   const [form, setForm] = useState<CreateReservationPayload>(
     EMPTY_RESERVATION_FORM
   );
+  const [phoneCountryIso, setPhoneCountryIso] = useState(countryCodes[0].iso);
+  const [phoneLocal, setPhoneLocal] = useState("");
+  const [street, setStreet] = useState("");
+  const [city, setCity] = useState("");
+  const [postalCode, setPostalCode] = useState("");
+  const [country, setCountry] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -280,9 +293,17 @@ function NewReservationModal({
       return;
     }
 
+    const phoneCountry =
+      countryCodes.find((c) => c.iso === phoneCountryIso) ?? countryCodes[0];
+    const payload: CreateReservationPayload = {
+      ...form,
+      guest_phone_number: joinPhone(phoneCountry.dialCode, phoneLocal),
+      guest_address: joinAddress({ street, city, postalCode, country }),
+    };
+
     setSubmitting(true);
     try {
-      await createReservation(form);
+      await createReservation(payload);
       onCreated();
       onClose();
     } catch {
@@ -293,16 +314,16 @@ function NewReservationModal({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
+    <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-0 sm:p-4 z-50">
       <form
         onSubmit={handleSubmit}
-        className="bg-white rounded-2xl shadow-md p-8 w-full max-w-lg max-h-[90vh] overflow-y-auto"
+        className="bg-white rounded-none sm:rounded-2xl shadow-md p-5 sm:p-8 w-full h-full sm:h-auto max-w-lg sm:max-h-[90vh] overflow-y-auto"
       >
         <h2 className="text-xl font-semibold text-gray-900 mb-6">
           Nova rezervacija
         </h2>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <label className="col-span-2 text-sm text-gray-700">
             Apartman
             <select
@@ -345,28 +366,59 @@ function NewReservationModal({
             />
           </label>
 
-          <label className="text-sm text-gray-700">
+          <label className="col-span-2 text-sm text-gray-700">
             Telefon
-            <input
-              type="tel"
-              required
-              value={form.guest_phone_number}
-              onChange={(e) =>
-                handleChange("guest_phone_number", e.target.value)
-              }
-              className="mt-1 w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
+            <div className="mt-1 flex gap-2">
+              <PhoneCountrySelect
+                value={phoneCountryIso}
+                onChange={setPhoneCountryIso}
+              />
+              <input
+                type="tel"
+                required
+                value={phoneLocal}
+                onChange={(e) => setPhoneLocal(e.target.value)}
+                className="flex-1 min-w-0 px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
           </label>
 
           <label className="col-span-2 text-sm text-gray-700">
             Adresa
-            <input
-              type="text"
-              required
-              value={form.guest_address}
-              onChange={(e) => handleChange("guest_address", e.target.value)}
-              className="mt-1 w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
+            <div className="mt-1 space-y-2">
+              <input
+                type="text"
+                required
+                value={street}
+                onChange={(e) => setStreet(e.target.value)}
+                placeholder="Ulica i kućni broj"
+                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  required
+                  value={postalCode}
+                  onChange={(e) => setPostalCode(e.target.value)}
+                  placeholder="Poštanski broj"
+                  className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                <input
+                  type="text"
+                  required
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  placeholder="Grad"
+                  className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+              <CountrySelect
+                value={country}
+                onChange={setCountry}
+                placeholder="Država"
+                className="px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
           </label>
 
           <label className="text-sm text-gray-700">
@@ -387,6 +439,18 @@ function NewReservationModal({
               required
               value={form.end_date}
               onChange={(e) => handleChange("end_date", e.target.value)}
+              className="mt-1 w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </label>
+
+          <label className="text-sm text-gray-700">
+            Broj gostiju
+            <input
+              type="number"
+              min={1}
+              required
+              value={form.guests}
+              onChange={(e) => handleChange("guests", Number(e.target.value))}
               className="mt-1 w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </label>
@@ -432,6 +496,9 @@ function ReservationsPanel() {
   const [error, setError] = useState<string | null>(null);
   const [showNewModal, setShowNewModal] = useState(false);
   const [updatingId, setUpdatingId] = useState<number | null>(null);
+  const [confirmAccept, setConfirmAccept] = useState<Reservation | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<Reservation | null>(null);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
 
   const refetch = () => {
     setLoading(true);
@@ -447,10 +514,14 @@ function ReservationsPanel() {
   const reservations = result?.data ?? [];
   const totalPages = result ? Math.max(1, Math.ceil(result.total / result.limit)) : 1;
 
-  const handleStatusChange = async (id: number, status: ReservationStatus) => {
+  const handleStatusChange = async (
+    id: number,
+    status: ReservationStatus,
+    notifyGuest?: boolean
+  ) => {
     setUpdatingId(id);
     try {
-      const updated = await updateReservationStatus(id, status);
+      const updated = await updateReservationStatus(id, status, notifyGuest);
       setResult((prev) =>
         prev
           ? {
@@ -463,6 +534,26 @@ function ReservationsPanel() {
       setError("Nije moguće ažurirati status rezervacije.");
     } finally {
       setUpdatingId(null);
+    }
+  };
+
+  const handleDelete = async (id: number) => {
+    setDeletingId(id);
+    try {
+      await deleteReservation(id);
+      setResult((prev) =>
+        prev
+          ? {
+              ...prev,
+              data: prev.data.filter((r) => r.id !== id),
+              total: prev.total - 1,
+            }
+          : prev
+      );
+    } catch {
+      setError("Nije moguće obrisati rezervaciju.");
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -490,6 +581,73 @@ function ReservationsPanel() {
         />
       )}
 
+      {confirmAccept && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-2xl shadow-md p-6 w-full max-w-sm">
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">
+              Prihvati rezervaciju
+            </h3>
+            <p className="text-sm text-gray-600 mb-6">
+              Želiš poslati mail gostu {confirmAccept.guest_name}?
+            </p>
+            <div className="flex items-center justify-end gap-3">
+              <button
+                onClick={() => {
+                  const id = confirmAccept.id;
+                  setConfirmAccept(null);
+                  handleStatusChange(id, "accepted", false);
+                }}
+                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+              >
+                Ne
+              </button>
+              <button
+                onClick={() => {
+                  const id = confirmAccept.id;
+                  setConfirmAccept(null);
+                  handleStatusChange(id, "accepted", true);
+                }}
+                className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors"
+              >
+                Da
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {confirmDelete && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-2xl shadow-md p-6 w-full max-w-sm">
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">
+              Obriši rezervaciju
+            </h3>
+            <p className="text-sm text-gray-600 mb-6">
+              Jesi li siguran da želiš obrisati rezervaciju za{" "}
+              {confirmDelete.guest_name}? Ova radnja se ne može poništiti.
+            </p>
+            <div className="flex items-center justify-end gap-3">
+              <button
+                onClick={() => setConfirmDelete(null)}
+                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+              >
+                Odustani
+              </button>
+              <button
+                onClick={() => {
+                  const id = confirmDelete.id;
+                  setConfirmDelete(null);
+                  handleDelete(id);
+                }}
+                className="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 transition-colors"
+              >
+                Obriši
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {loading && <p className="text-sm text-gray-500">Učitavanje...</p>}
       {error && <p className="text-sm text-red-600">{error}</p>}
 
@@ -499,7 +657,8 @@ function ReservationsPanel() {
 
       {!loading && !error && reservations.length > 0 && (
         <>
-          <div className="bg-white rounded-2xl shadow-sm overflow-x-auto">
+          {/* Desktop/tablet: table with compact icon actions */}
+          <div className="hidden md:block bg-white rounded-2xl shadow-sm overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-gray-500 border-b">
@@ -508,10 +667,11 @@ function ReservationsPanel() {
                   <th className="p-4 font-medium">Kontakt</th>
                   <th className="p-4 font-medium">Dolazak</th>
                   <th className="p-4 font-medium">Odlazak</th>
+                  <th className="p-4 font-medium">Gosti</th>
                   <th className="p-4 font-medium">Cijena</th>
                   <th className="p-4 font-medium">Status</th>
                   <th className="p-4 font-medium">Napomena</th>
-                  <th className="p-4 font-medium">Akcije</th>
+                  <th className="p-4 font-medium text-right">Akcije</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
@@ -536,6 +696,7 @@ function ReservationsPanel() {
                     <td className="p-4 whitespace-nowrap">
                       {formatDate(r.end_date)}
                     </td>
+                    <td className="p-4 whitespace-nowrap">{r.guests}</td>
                     <td className="p-4 whitespace-nowrap">{r.price} €</td>
                     <td className="p-4 whitespace-nowrap">
                       <span
@@ -546,20 +707,33 @@ function ReservationsPanel() {
                     </td>
                     <td className="p-4 text-gray-500">{r.note || "—"}</td>
                     <td className="p-4 whitespace-nowrap">
-                      <div className="flex gap-2">
+                      <div className="flex items-center justify-end gap-1.5">
                         <button
-                          onClick={() => handleStatusChange(r.id, "accepted")}
+                          onClick={() => setConfirmAccept(r)}
                           disabled={updatingId === r.id || r.status === "accepted"}
-                          className="px-3 py-1.5 text-xs font-medium text-green-700 bg-green-50 border border-green-200 rounded-lg hover:bg-green-100 transition-colors disabled:opacity-50"
+                          title="Prihvati"
+                          aria-label="Prihvati"
+                          className="p-2 text-green-700 bg-green-50 border border-green-200 rounded-lg hover:bg-green-100 transition-colors disabled:opacity-50"
                         >
-                          Prihvati
+                          <Check className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => handleStatusChange(r.id, "canceled")}
                           disabled={updatingId === r.id || r.status === "canceled"}
-                          className="px-3 py-1.5 text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 transition-colors disabled:opacity-50"
+                          title="Odbij"
+                          aria-label="Odbij"
+                          className="p-2 text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 transition-colors disabled:opacity-50"
                         >
-                          Odbij
+                          <X className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => setConfirmDelete(r)}
+                          disabled={deletingId === r.id}
+                          title="Obriši"
+                          aria-label="Obriši"
+                          className="p-2 text-gray-600 bg-gray-50 border border-gray-200 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50"
+                        >
+                          <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
                     </td>
@@ -569,22 +743,102 @@ function ReservationsPanel() {
             </table>
           </div>
 
-          <div className="flex items-center justify-between mt-4">
-            <p className="text-sm text-gray-500">
+          {/* Mobile: stacked cards */}
+          <div className="md:hidden space-y-3">
+            {reservations.map((r) => (
+              <div
+                key={r.id}
+                className="bg-white rounded-2xl shadow-sm p-4 space-y-3"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="font-semibold text-gray-900">
+                      {r.guest_name}
+                    </p>
+                    <p className="text-sm text-gray-500">
+                      {APARTMENT_NAMES[r.apartment_id] ?? r.apartment_id}
+                    </p>
+                  </div>
+                  <span
+                    className={`px-2 py-1 rounded-full text-xs font-medium whitespace-nowrap ${STATUS_STYLES[r.status]}`}
+                  >
+                    {STATUS_LABELS[r.status]}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 text-sm">
+                  <div>
+                    <p className="text-gray-400 text-xs">Dolazak</p>
+                    <p className="text-gray-900">{formatDate(r.start_date)}</p>
+                  </div>
+                  <div>
+                    <p className="text-gray-400 text-xs">Odlazak</p>
+                    <p className="text-gray-900">{formatDate(r.end_date)}</p>
+                  </div>
+                  <div>
+                    <p className="text-gray-400 text-xs">Gosti</p>
+                    <p className="text-gray-900">{r.guests}</p>
+                  </div>
+                  <div>
+                    <p className="text-gray-400 text-xs">Cijena</p>
+                    <p className="text-gray-900">{r.price} €</p>
+                  </div>
+                </div>
+
+                <div className="text-sm space-y-0.5">
+                  <p className="text-gray-600">{r.guest_email}</p>
+                  <p className="text-gray-600">{r.guest_phone_number}</p>
+                  <p className="text-gray-500">{r.guest_address}</p>
+                  {r.note && <p className="text-gray-500">{r.note}</p>}
+                </div>
+
+                <div className="flex items-center gap-2 pt-1">
+                  <button
+                    onClick={() => setConfirmAccept(r)}
+                    disabled={updatingId === r.id || r.status === "accepted"}
+                    className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-sm font-medium text-green-700 bg-green-50 border border-green-200 rounded-lg hover:bg-green-100 transition-colors disabled:opacity-50"
+                  >
+                    <Check className="w-4 h-4" />
+                    Prihvati
+                  </button>
+                  <button
+                    onClick={() => handleStatusChange(r.id, "canceled")}
+                    disabled={updatingId === r.id || r.status === "canceled"}
+                    className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-sm font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 transition-colors disabled:opacity-50"
+                  >
+                    <X className="w-4 h-4" />
+                    Odbij
+                  </button>
+                  <button
+                    onClick={() => setConfirmDelete(r)}
+                    disabled={deletingId === r.id}
+                    title="Obriši"
+                    aria-label="Obriši"
+                    className="px-3 py-2 text-gray-600 bg-gray-50 border border-gray-200 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mt-4">
+            <p className="text-sm text-gray-500 text-center sm:text-left">
               Stranica {page} od {totalPages} ({result?.total} rezervacija)
             </p>
-            <div className="flex gap-2">
+            <div className="flex gap-2 w-full sm:w-auto">
               <button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page <= 1}
-                className="px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-60"
+                className="flex-1 sm:flex-none px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-60"
               >
                 Prethodna
               </button>
               <button
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page >= totalPages}
-                className="px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-60"
+                className="flex-1 sm:flex-none px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-60"
               >
                 Sljedeća
               </button>
@@ -622,7 +876,7 @@ function AdminLogin({ onUnlock }: { onUnlock: () => void }) {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-6 pt-32">
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4 sm:px-6 pt-24 sm:pt-32">
       <form
         onSubmit={handleSubmit}
         className="bg-white rounded-2xl shadow-md p-8 w-full max-w-sm"
@@ -680,25 +934,27 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 px-6 pt-32 pb-12">
+    <div className="min-h-screen bg-gray-50 px-4 sm:px-6 pt-24 sm:pt-32 pb-12">
       <div className="max-w-6xl mx-auto">
-        <div className="flex items-center justify-between mb-6">
-          <h1 className="text-2xl font-bold text-gray-900">Admin panel</h1>
+        <div className="flex items-center justify-between gap-3 mb-6">
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-900">
+            Admin panel
+          </h1>
           <button
             onClick={handleLogout}
             disabled={loggingOut}
-            className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-60"
+            className="px-3 sm:px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-60 whitespace-nowrap"
           >
             {loggingOut ? "Odjava u tijeku..." : "Odjava"}
           </button>
         </div>
 
-        <div className="flex gap-2 border-b border-gray-200 mb-6">
+        <div className="flex gap-2 border-b border-gray-200 mb-6 overflow-x-auto">
           {ADMIN_TABS.map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
+              className={`px-3 sm:px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                 activeTab === tab.id
                   ? "border-blue-600 text-blue-600"
                   : "border-transparent text-gray-500 hover:text-gray-700"

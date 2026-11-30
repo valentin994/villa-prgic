@@ -11,6 +11,7 @@ export interface CreateReservationPayload {
   start_date: string;
   end_date: string;
   note: string;
+  guests: number;
 }
 
 export type ReservationStatus =
@@ -31,6 +32,7 @@ export interface Reservation {
   price: number;
   status: ReservationStatus;
   note: string | null;
+  guests: number;
   created_at: string;
 }
 
@@ -87,16 +89,31 @@ export async function getReservations(
 
 export async function updateReservationStatus(
   id: number,
-  status: ReservationStatus
+  status: ReservationStatus,
+  notifyGuest?: boolean
 ): Promise<Reservation> {
   const response = await fetch(`${RESERVATIONS_URL}/${id}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     credentials: "include",
-    body: JSON.stringify({ status }),
+    body: JSON.stringify(
+      notifyGuest === undefined
+        ? { status }
+        : { status, notify_guest: notifyGuest }
+    ),
   });
   if (!response.ok) {
     throw new Error("Failed to update reservation status");
   }
   return response.json();
+}
+
+export async function deleteReservation(id: number): Promise<void> {
+  const response = await fetch(`${RESERVATIONS_URL}/${id}`, {
+    method: "DELETE",
+    credentials: "include",
+  });
+  if (!response.ok) {
+    throw new Error("Failed to delete reservation");
+  }
 }

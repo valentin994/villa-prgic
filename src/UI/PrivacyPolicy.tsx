@@ -21,20 +21,20 @@ function PrivacyPolicy() {
               {t("privacy.controllerHeading")}
             </h2>
             <p>
-              Villa Prgić, Kanica 265, 22010 Primošten, Croatia.
+              Villa Prgić, Kanica 265, 22010 Kanica, Croatia.
               <br />
               <a
-                href="mailto:info@villaprgic.com"
+                href="mailto:info@apartmani-prgic.hr"
                 className="text-blue-600 hover:underline"
               >
-                info@villaprgic.com
+                info@apartmani-prgic.hr
               </a>
               {" · "}
               <a
-                href="tel:+436645231425"
+                href="tel:+436603106165"
                 className="text-blue-600 hover:underline"
               >
-                +43 664 5231425
+                +43 660 3106165
               </a>
             </p>
           </section>
@@ -83,12 +83,12 @@ function PrivacyPolicy() {
               ))}
             </ul>
             <p className="mt-3">
-              {t("privacy.rightsContact").replace("info@villaprgic.com", "")}{" "}
+              {t("privacy.rightsContact").replace("info@apartmani-prgic.hr", "")}{" "}
               <a
-                href="mailto:info@villaprgic.com"
+                href="mailto:info@apartmani-prgic.hr"
                 className="text-blue-600 hover:underline"
               >
-                info@villaprgic.com
+                info@apartmani-prgic.hr
               </a>
             </p>
           </section>
