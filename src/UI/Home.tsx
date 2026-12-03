@@ -2,9 +2,18 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { MapPin, Waves, Car, Wifi, Sun } from "lucide-react";
 import RatingBadge from "../Components/RatingBadge";
 import ReviewsCarousel from "../Components/ReviewsCarousel";
 import { ratings } from "../data/ratings";
+
+const HERO_HIGHLIGHTS = [
+  { icon: MapPin, key: "beach" },
+  { icon: Waves, key: "pool" },
+  { icon: Car, key: "parking" },
+  { icon: Wifi, key: "wifi" },
+  { icon: Sun, key: "terrace" },
+] as const;
 
 function Home() {
   const { t } = useTranslation();
@@ -60,6 +69,25 @@ function Home() {
               </motion.button>
             </Link>
           </div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.3 }}
+            className="mt-12 flex flex-wrap items-center justify-center gap-x-8 gap-y-4"
+          >
+            {HERO_HIGHLIGHTS.map(({ icon: Icon, key }) => (
+              <div
+                key={key}
+                className="flex items-center gap-2 text-white/90"
+              >
+                <Icon className="w-5 h-5 flex-shrink-0" />
+                <span className="text-sm md:text-base font-medium">
+                  {t(`hero.highlights.${key}`)}
+                </span>
+              </div>
+            ))}
+          </motion.div>
         </motion.div>
       </div>
     </section>

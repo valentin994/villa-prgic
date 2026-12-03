@@ -40,6 +40,13 @@ i18n
               "Comfortable apartments in Kanica, Croatia — steps from the sea",
             exploreApartments: "Explore Apartments",
             checkAvailability: "Check Availability",
+            highlights: {
+              beach: "5 min to the beach",
+              pool: "Private pool",
+              parking: "Free parking",
+              wifi: "Free Wi-Fi",
+              terrace: "Konoba & BBQ terrace",
+            },
           },
           reviews: {
             heading: "What Our Guests Say",
@@ -535,6 +542,13 @@ i18n
               "Gemütliche Apartments in Kanica, Kroatien – direkt am Meer",
             exploreApartments: "Apartments erkunden",
             checkAvailability: "Verfügbarkeit prüfen",
+            highlights: {
+              beach: "5 Min. zum Strand",
+              pool: "Privater Pool",
+              parking: "Kostenloser Parkplatz",
+              wifi: "Kostenloses WLAN",
+              terrace: "Konoba & Grillterrasse",
+            },
           },
           reviews: {
             heading: "Das sagen unsere Gäste",
@@ -1031,6 +1045,13 @@ i18n
             subtitle: "Udobni apartmani u Kanici, Hrvatska – korak od mora",
             exploreApartments: "Istraži apartmane",
             checkAvailability: "Provjeri dostupnost",
+            highlights: {
+              beach: "5 min do plaže",
+              pool: "Privatni bazen",
+              parking: "Besplatan parking",
+              wifi: "Besplatan Wi-Fi",
+              terrace: "Konoba i terasa s roštiljem",
+            },
           },
           reviews: {
             heading: "Što kažu naši gosti",
