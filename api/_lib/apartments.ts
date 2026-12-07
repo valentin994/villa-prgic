@@ -26,3 +26,39 @@ export async function updateApartmentPrice(
   });
   return response.ok;
 }
+
+export interface Apartment {
+  id: number;
+  price: number;
+  calendar_id: string | null;
+}
+
+export async function getApartments(): Promise<Apartment[]> {
+  const response = await fetch(APARTMENTS_URL);
+  if (!response.ok) {
+    throw new Error("Failed to fetch apartments");
+  }
+  return response.json();
+}
+
+export interface UpdateApartmentPayload {
+  price: number;
+  calendar_id?: string | null;
+}
+
+export async function updateApartment(
+  link: string,
+  payload: UpdateApartmentPayload
+): Promise<Apartment> {
+  const id = link.replace("apartment_", "");
+  const response = await fetch(`${APARTMENTS_URL}/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) {
+    throw new Error("Failed to update apartment");
+  }
+  return response.json();
+}

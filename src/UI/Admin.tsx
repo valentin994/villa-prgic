@@ -5,10 +5,9 @@
 import { useEffect, useState } from "react";
 import apartmentData from "../data/aparment_data.json";
 import { adminLogin, adminLogout } from "../../api/_lib/adminAuth";
-import {
-  getApartmentPrices,
-  updateApartmentPrice,
-} from "../../api/_lib/apartments";
+import { getApartments, updateApartment } from "../../api/_lib/apartments";
+import { API_BASE_URL } from "../../api/_lib/config";
+import { getGoogleCalendars, type GoogleCalendar } from "../../api/_lib/google";
 import {
   createReservation,
   deleteReservation,
@@ -60,7 +59,7 @@ type AdminTab = "overview" | "pricing" | "reservations";
 
 const ADMIN_TABS: { id: AdminTab; label: string }[] = [
   { id: "overview", label: "Pregled" },
-  { id: "pricing", label: "Cijene" },
+  { id: "pricing", label: "Apartmani" },
   { id: "reservations", label: "Rezervacije" },
 ];
 
@@ -69,6 +68,104 @@ function StatCard({ label, value }: { label: string; value: string }) {
     <div className="bg-white rounded-2xl shadow-sm p-6">
       <p className="text-sm text-gray-500">{label}</p>
       <p className="text-2xl font-bold text-gray-900 mt-1">{value}</p>
+    </div>
+  );
+}
+
+const GOOGLE_AUTHORIZE_URL = `${API_BASE_URL}/admin/google/authorize`;
+
+function GoogleCalendarCard() {
+  const [calendars, setCalendars] = useState<GoogleCalendar[] | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  // null = still checking, true/false = known connection status
+  const [connected, setConnected] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    getGoogleCalendars()
+      .then(() => setConnected(true))
+      .catch(() => setConnected(false));
+  }, []);
+
+  const handleConnect = () => {
+    // Full top-level navigation (new tab), not fetch: the admin session
+    // cookie rides along automatically, and Google's OAuth consent screen
+    // needs a real page, not an XHR/fetch target.
+    window.open(GOOGLE_AUTHORIZE_URL, "_blank", "noopener,noreferrer");
+  };
+
+  const handleListCalendars = () => {
+    setLoading(true);
+    setError(null);
+    getGoogleCalendars()
+      .then((cals) => {
+        setCalendars(cals);
+        setConnected(true);
+      })
+      .catch(() => {
+        setError(
+          "Nije moguće dohvatiti kalendare. Provjerite je li Google račun povezan."
+        );
+        setConnected(false);
+      })
+      .finally(() => setLoading(false));
+  };
+
+  return (
+    <div className="bg-white rounded-2xl shadow-sm p-6 mt-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <p className="font-semibold text-gray-900">Google kalendar</p>
+          <p className="text-sm text-gray-500">
+            Povežite Google Kalendar za sinkronizaciju dostupnosti.
+          </p>
+          {connected === true && (
+            <p className="text-sm text-green-600 mt-1 flex items-center gap-1">
+              <Check className="w-4 h-4" /> Google kalendar je povezan
+            </p>
+          )}
+          {connected === false && (
+            <p className="text-sm text-gray-400 mt-1">
+              Google kalendar nije povezan.
+            </p>
+          )}
+        </div>
+        <div className="flex gap-2">
+          <button
+            onClick={handleConnect}
+            className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors text-sm whitespace-nowrap"
+          >
+            Poveži Google kalendar
+          </button>
+          <button
+            onClick={handleListCalendars}
+            disabled={loading}
+            className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors text-sm whitespace-nowrap disabled:opacity-60"
+          >
+            {loading ? "Dohvaćanje..." : "Prikaži kalendare"}
+          </button>
+        </div>
+      </div>
+
+      {error && <p className="text-sm text-red-600 mt-4">{error}</p>}
+
+      {calendars && (
+        <ul className="mt-4 divide-y border-t">
+          {calendars.length === 0 && (
+            <li className="py-3 text-sm text-gray-500">
+              Nema dostupnih kalendara.
+            </li>
+          )}
+          {calendars.map((cal) => (
+            <li key={cal.id} className="py-3">
+              <p className="text-sm font-medium text-gray-900">
+                {cal.summary}
+              </p>
+              <p className="text-xs text-gray-500">{cal.id}</p>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
@@ -118,13 +215,22 @@ function OverviewPanel() {
         Detaljnija analitika (zauzetost, prihod po apartmanu, trendovi) dolazi
         uskoro.
       </p>
+      <GoogleCalendarCard />
     </div>
   );
 }
 
+const NO_CALENDAR = "";
+
 function PricingPanel() {
   const [prices, setPrices] = useState<PriceOverrides>({});
   const [savedPrices, setSavedPrices] = useState<PriceOverrides>({});
+  const [calendarIds, setCalendarIds] = useState<Record<string, string>>({});
+  const [savedCalendarIds, setSavedCalendarIds] = useState<
+    Record<string, string>
+  >({});
+  const [calendars, setCalendars] = useState<GoogleCalendar[] | null>(null);
+  const [calendarsError, setCalendarsError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [failedNames, setFailedNames] = useState<string[]>([]);
@@ -137,18 +243,35 @@ function PricingPanel() {
     setPrices(fallback);
     setSavedPrices(fallback);
 
-    getApartmentPrices()
-      .then((livePrices) => {
+    getApartments()
+      .then((apartments) => {
+        const byId = new Map(apartments.map((apt) => [apt.id, apt]));
+        const liveCalendars: Record<string, string> = {};
         const live: PriceOverrides = { ...fallback };
-        apartmentData.forEach((apt, i) => {
-          if (typeof livePrices[i] === "number") live[apt.link] = livePrices[i];
+        apartmentData.forEach((apt) => {
+          const id = Number(apt.link.replace("apartment_", ""));
+          const match = byId.get(id);
+          if (match) {
+            live[apt.link] = match.price;
+            liveCalendars[apt.link] = match.calendar_id ?? NO_CALENDAR;
+          }
         });
         setPrices(live);
         setSavedPrices(live);
+        setCalendarIds(liveCalendars);
+        setSavedCalendarIds(liveCalendars);
       })
       .catch(() => {
         // Keep the static fallback prices if the backend is unreachable.
       });
+
+    getGoogleCalendars()
+      .then(setCalendars)
+      .catch(() =>
+        setCalendarsError(
+          "Nije moguće dohvatiti kalendare. Provjerite je li Google račun povezan."
+        )
+      );
   }, []);
 
   const handlePriceChange = (link: string, value: string) => {
@@ -156,9 +279,17 @@ function PricingPanel() {
     setSaved(false);
   };
 
+  const handleCalendarChange = (link: string, value: string) => {
+    setCalendarIds((prev) => ({ ...prev, [link]: value }));
+    setSaved(false);
+  };
+
   const handleSaveAll = async () => {
     const changed = apartmentData.filter(
-      (apt) => prices[apt.link] !== savedPrices[apt.link]
+      (apt) =>
+        prices[apt.link] !== savedPrices[apt.link] ||
+        (calendarIds[apt.link] ?? NO_CALENDAR) !==
+          (savedCalendarIds[apt.link] ?? NO_CALENDAR)
     );
     if (changed.length === 0) return;
 
@@ -168,8 +299,12 @@ function PricingPanel() {
     const results = await Promise.all(
       changed.map(async (apt) => {
         try {
-          const ok = await updateApartmentPrice(apt.link, prices[apt.link]);
-          return { apt, ok };
+          const calendarId = calendarIds[apt.link] ?? NO_CALENDAR;
+          await updateApartment(apt.link, {
+            price: prices[apt.link],
+            calendar_id: calendarId || null,
+          });
+          return { apt, ok: true };
         } catch {
           return { apt, ok: false };
         }
@@ -181,6 +316,13 @@ function PricingPanel() {
       const next = { ...prev };
       results.filter((r) => r.ok).forEach((r) => {
         next[r.apt.link] = prices[r.apt.link];
+      });
+      return next;
+    });
+    setSavedCalendarIds((prev) => {
+      const next = { ...prev };
+      results.filter((r) => r.ok).forEach((r) => {
+        next[r.apt.link] = calendarIds[r.apt.link] ?? NO_CALENDAR;
       });
       return next;
     });
@@ -200,26 +342,52 @@ function PricingPanel() {
         {apartmentData.map((apt) => (
           <div
             key={apt.link}
-            className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 sm:p-6"
+            className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 p-4 sm:p-6"
           >
             <div>
               <p className="font-semibold text-gray-900">{apt.name}</p>
               <p className="text-sm text-gray-500">{apt.detail}</p>
             </div>
-            <div className="flex items-center space-x-2">
-              <span className="text-gray-500">€</span>
-              <input
-                type="number"
-                min={0}
-                value={prices[apt.link] ?? apt.price}
-                onChange={(e) => handlePriceChange(apt.link, e.target.value)}
-                className="w-24 px-3 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              <span className="text-sm text-gray-500">/ noć</span>
+            <div className="flex flex-col gap-2 sm:items-end">
+              <div className="flex items-center space-x-2">
+                <span className="text-gray-500">€</span>
+                <input
+                  type="number"
+                  min={0}
+                  value={prices[apt.link] ?? apt.price}
+                  onChange={(e) => handlePriceChange(apt.link, e.target.value)}
+                  className="w-24 px-3 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                <span className="text-sm text-gray-500">/ noć</span>
+              </div>
+              <div className="flex items-center gap-2 w-full sm:w-64">
+                <span className="text-sm text-gray-500 whitespace-nowrap">
+                  Kalendar:
+                </span>
+                <select
+                  value={calendarIds[apt.link] ?? NO_CALENDAR}
+                  onChange={(e) =>
+                    handleCalendarChange(apt.link, e.target.value)
+                  }
+                  disabled={!calendars || calendars.length === 0}
+                  className="flex-1 min-w-0 px-3 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white disabled:opacity-60"
+                >
+                  <option value={NO_CALENDAR}>— Nije postavljen —</option>
+                  {calendars?.map((cal) => (
+                    <option key={cal.id} value={cal.id}>
+                      {cal.summary}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
           </div>
         ))}
       </div>
+
+      {calendarsError && (
+        <p className="text-sm text-red-600 mt-3">{calendarsError}</p>
+      )}
 
       <div className="mt-6 flex flex-wrap items-center gap-3 sm:gap-4">
         <button
