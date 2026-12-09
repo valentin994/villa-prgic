@@ -1,5 +1,5 @@
 // pages/ApartmentDetails.tsx - FIXED VERSION
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { DateRangePicker } from "react-date-range";
@@ -34,6 +34,10 @@ import RatingBadge from "../Components/RatingBadge";
 import HouseRulesModal from "../Components/HouseRulesModal";
 import { ratings } from "../data/ratings";
 import { createReservation } from "../../api/_lib/reservations";
+import {
+  getApartmentAvailability,
+  type BusyRange,
+} from "../../api/_lib/apartments";
 import { countryCodes } from "../data/countryCodes";
 import { joinAddress, joinPhone } from "../utils/contactFields";
 import { formatDate } from "../utils/formatDate";
@@ -601,7 +605,7 @@ function ApartmentDetails() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { state } = useLocation() as { state: ApartmentState };
-  const [dateRange, setDateRange] = useState<any[]>([]);
+  const [busyRanges, setBusyRanges] = useState<BusyRange[]>([]);
   const [range, setRange] = useState([
     {
       startDate: new Date(),
@@ -650,6 +654,15 @@ function ApartmentDetails() {
     ? t(`apartments.a${apartmentNumber}BedConfig`)
     : null;
 
+  useEffect(() => {
+    if (!apartmentNumber) return;
+    getApartmentAvailability(Number(apartmentNumber))
+      .then(setBusyRanges)
+      .catch(() => {
+        // Keep the calendar fully open if availability can't be fetched.
+      });
+  }, [apartmentNumber]);
+
   function getDatesInRange(start: string, end: string): Date[] {
     const dates = [];
     const current = new Date(start);
@@ -663,8 +676,8 @@ function ApartmentDetails() {
     return dates;
   }
 
-  const disabledDates = dateRange.flatMap((range) =>
-    getDatesInRange(range.start_date, range.end_date),
+  const disabledDates = busyRanges.flatMap((busy) =>
+    getDatesInRange(busy.start, busy.end),
   );
 
   // Handle form submission

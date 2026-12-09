@@ -62,3 +62,20 @@ export async function updateApartment(
   }
   return response.json();
 }
+
+export interface BusyRange {
+  start: string;
+  end: string;
+}
+
+export async function getApartmentAvailability(
+  apartmentId: number
+): Promise<BusyRange[]> {
+  const response = await fetch(
+    `${APARTMENTS_URL}/availability/${apartmentId}`
+  );
+  if (!response.ok) {
+    throw new Error("Failed to fetch apartment availability");
+  }
+  return response.json();
+}
