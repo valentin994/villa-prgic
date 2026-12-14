@@ -666,9 +666,11 @@ function ApartmentDetails() {
   function getDatesInRange(start: string, end: string): Date[] {
     const dates = [];
     const current = new Date(start);
+    // Exclusive of the end date: a guest checking out on this day frees the
+    // apartment up for a same-day check-in, so it must stay bookable.
     const endDate = new Date(end);
 
-    while (current <= endDate) {
+    while (current < endDate) {
       dates.push(new Date(current));
       current.setDate(current.getDate() + 1);
     }
